@@ -1,0 +1,16 @@
+[package]
+name = "sotto-host"
+version = "0.1.0"
+edition = "2021"
+
+# The prover harness: builds inputs, generates a Groth16 receipt, prints the
+# (seal, image_id, journal_digest) you feed to the vault's execute_payment.
+
+[dependencies]
+sotto-methods = { path = "../methods" }
+# Pinned to risc0 3.0.x (circuit v3.0.0) to match the Nethermind verifier + installed toolchain.
+risc0-zkvm = { version = "=3.0.5", features = ["prove"] }
+risc0-ethereum-contracts = "3.0" # provides encode_seal() -> 260-byte seal
+serde = { version = "1.0.228", features = ["derive"] }
+sha2 = "0.10.9"
+hex = "0.4.3"

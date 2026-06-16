@@ -1,0 +1,5 @@
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+# Soroban contracts compile to this target (soroban-sdk 25.x uses wasm32v1-none).
+targets = ["wasm32v1-none"]

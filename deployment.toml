@@ -1,0 +1,16 @@
+# Fill these after you self-deploy the Nethermind verifier stack and your vault.
+# There is NO public testnet deployment of the verifier; you own the deploy.
+# Sequence: docs/INTEGRATION.md section 2.
+
+# Self-deployed 2026-06-16 (testnet). Deployer: GCZKROCSWLUATEPCQ6VVHNO7J274MWC57BB7UBUQZKAHEIFDDEPABF7Y
+# (key alias "deployer" in ~/.config/stellar/identity/deployer.toml). Circuit v3.0.0.
+[verifier.testnet]
+router = "CCRASUHKHFUT5MVUAQBHVVEXZLTW2HVV5UJRXMJJVGGSQOBOJZKAO37F"               # VerifierRouter contract id (call .verify on this)
+groth16_verifier = "CAXQRKCL3WCBNRFM3YDE52OMCIPDIDK2QTSLI4LCDILZNQHHL3HIWX3V"     # registered Groth16 verifier (routable)
+timelock = "CAFEMFXEHGFOHNVWWDISK33HJB6B55T7C7ZIQP5R3RRWRAIS7X7BQVG3"
+selector = "73c457ba"     # 4-byte hex from `selector()` - our seal[..4] MUST match this
+
+[vault.testnet]
+vault = ""                # your Sotto vault contract id
+image_id = ""             # hex of methods::POLICY_GUEST_ID (32 bytes)
+token = ""                # SAC address used for transfers (native XLM SAC or test USDC SAC)

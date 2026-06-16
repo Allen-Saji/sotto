@@ -1,0 +1,25 @@
+# Sotto workspace.
+# Members build for different targets:
+#   host, methods  -> native (the RISC Zero prover side)
+#   contracts/vault -> wasm32v1-none (the Soroban contract), built with -p sotto-vault
+# The guest is intentionally EXCLUDED: it is compiled by methods/build.rs using the
+# RISC Zero toolchain, not the host toolchain.
+[workspace]
+resolver = "2"
+members = ["host", "methods", "contracts/vault"]
+exclude = ["guest"]
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+
+# Soroban release profile (applies when building the vault for wasm).
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true

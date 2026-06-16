@@ -1,0 +1,20 @@
+[package]
+name = "policy-guest"
+version = "0.1.0"
+edition = "2021"
+
+# Standalone: this crate is its own workspace root so the host workspace does not
+# try to build it for the native target. methods/build.rs compiles it for riscv.
+[workspace]
+
+[[bin]]
+name = "policy_guest"
+path = "src/main.rs"
+
+[dependencies]
+# Pinned to risc0 3.0.x: emits Groth16 receipts on circuit v3.0.0 (control root
+# a54dc85a..998c1f56), which the deployed Nethermind verifier expects. Matches the
+# installed cargo-risczero/r0vm 3.0.5 toolchain. Confirm via the selector/control-root check.
+risc0-zkvm = { version = "=3.0.5", default-features = false, features = ["std"] }
+serde = { version = "1.0.228", default-features = false, features = ["derive", "alloc"] }
+sha2 = "0.10.9"

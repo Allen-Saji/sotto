@@ -1,0 +1,11 @@
+/target
+**/target
+node_modules
+dist
+.env
+*.wasm
+# RISC Zero build artifacts
+methods/guest/target
+# Stellar keys / local state
+.stellar
+*.key

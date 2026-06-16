@@ -1,0 +1,11 @@
+[package]
+name = "sotto-methods"
+version = "0.1.0"
+edition = "2021"
+
+# Compiles the guest and emits POLICY_GUEST_ELF + POLICY_GUEST_ID at build time.
+[build-dependencies]
+risc0-build = "=3.0.5" # matches the guest's risc0 3.0.x pin (circuit v3.0.0)
+
+[package.metadata.risc0]
+methods = ["../guest"]
