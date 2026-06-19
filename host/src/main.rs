@@ -39,11 +39,25 @@ struct Input {
     daily_spent_so_far: u64,
 }
 
+// Demo recipients (real testnet accounts). The vault derives the same id from the
+// on-chain Address via sha256(strkey), so these must be the canonical strkeys.
+const VENDOR_STRKEY: &str = "GB6H4GMA7P56VIGB72VOTDFB7LCMYFLBWOQZSVCDO3GVF5VOJENBKC2O";
+const ATTACKER_STRKEY: &str = "GB4I4K7KALL32PJSYYBIQNOAE2G42HMKJYWIBQILJ2GKJINY7NOYCRS7";
+
+// Canonical Address -> 32-byte id: sha256 of the strkey bytes.
+// MUST match the vault's addr_id() and the guest's recipient id exactly.
+fn addr_id(strkey: &str) -> [u8; 32] {
+    Sha256::digest(strkey.as_bytes()).into()
+}
+
 fn main() {
     let mode = std::env::args().nth(1).unwrap_or_else(|| "legit".into());
 
-    let vendor = [0x11u8; 32]; // stand-in for an allowlisted recipient id
-    let attacker = [0xEEu8; 32];
+    // Canonical recipient ids = sha256(strkey bytes). The vault recomputes the same id
+    // from the on-chain `Address` (addr_id() there) and binds the transfer to it.
+    // Real testnet accounts so the host id matches what the vault derives.
+    let vendor = addr_id(VENDOR_STRKEY); // allowlisted (funded)
+    let attacker = addr_id(ATTACKER_STRKEY); // not allowlisted
 
     let mandate = Mandate {
         per_tx_cap: 50_000_000, // 50 units (7dp)
@@ -93,12 +107,20 @@ fn main() {
     let journal_digest: [u8; 32] = Sha256::digest(&receipt.journal.bytes).into();
     let image_id: [u8; 32] = bytemuck_id(POLICY_GUEST_ID);
 
+    let recipient_strkey = match mode.as_str() {
+        "hijack" => ATTACKER_STRKEY,
+        _ => VENDOR_STRKEY,
+    };
+
     println!("PROOF OK ({} byte seal)", seal.len());
     println!("image_id      0x{}", hex::encode(image_id));
+    println!("journal        0x{}", hex::encode(&receipt.journal.bytes)); // raw 112 bytes; vault digests it
     println!("journal_digest 0x{}", hex::encode(journal_digest));
     println!("seal_selector 0x{}", hex::encode(&seal[..4]));
     println!("seal          0x{}", hex::encode(&seal));
-    // Feed these to: stellar contract invoke <vault> -- execute_payment --seal .. --journal .. ..
+    println!("recipient     {recipient_strkey}");
+    // Feed these to:
+    //   stellar contract invoke <vault> -- execute_payment --seal <seal> --journal <journal> --recipient <recipient>
 }
 
 // POLICY_GUEST_ID is [u32;8]; flatten to 32 bytes (little-endian, matches risc0 hexing).

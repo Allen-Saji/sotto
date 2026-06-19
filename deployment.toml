@@ -11,6 +11,11 @@ timelock = "CAFEMFXEHGFOHNVWWDISK33HJB6B55T7C7ZIQP5R3RRWRAIS7X7BQVG3"
 selector = "73c457ba"     # 4-byte hex from `selector()` - our seal[..4] MUST match this
 
 [vault.testnet]
-vault = ""                # your Sotto vault contract id
-image_id = ""             # hex of methods::POLICY_GUEST_ID (32 bytes)
-token = ""                # SAC address used for transfers (native XLM SAC or test USDC SAC)
+vault = ""                # your Sotto vault contract id (fill after `stellar contract deploy`)
+image_id = "60cce52d9bb80aba4a3b20b5769a9d1497819dfcf3f7e01e78882a9bf4ba9593"  # methods::POLICY_GUEST_ID, recipient-binding guest (2026-06-19)
+token = ""                # native XLM SAC (Allen chose XLM 2026-06-19); fill via `stellar contract id asset --asset native --network testnet`
+
+# Demo recipients (real testnet accounts). addr_id = sha256(strkey), bound on-chain by execute_payment.
+[demo.testnet]
+vendor   = "GB6H4GMA7P56VIGB72VOTDFB7LCMYFLBWOQZSVCDO3GVF5VOJENBKC2O"  # allowlisted, funded (alias sotto-vendor)
+attacker = "GB4I4K7KALL32PJSYYBIQNOAE2G42HMKJYWIBQILJ2GKJINY7NOYCRS7"  # not allowlisted (alias sotto-attacker)

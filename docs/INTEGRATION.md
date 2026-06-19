@@ -63,6 +63,22 @@ Pin the host `risc0-zkvm` to whatever release produces circuit `v3.0.0`. (Repo d
 
 soroban-sdk `25.1.0` | ark-bn254/ec/ff/serialize `0.5.0` | sha2 `0.10.9` | serde `1.0.228` | OZ stellar-contracts git `63167bb` | circuit `3.0.0` | last commit 2026-04-11 | NOT audited.
 
-## 7. Open binding detail to resolve
+## 7. Recipient binding (RESOLVED 2026-06-19)
 
-The guest hashes a 32-byte recipient id; the vault has a Soroban `Address`. Define ONE canonical `Address -> [u8;32]` mapping (e.g. sha256 of the strkey/xdr) used identically in `guest/src/main.rs` and `contracts/vault/src/lib.rs`, then assert it equals `recipient_hash`. Do this on the day you wire recipients.
+Canonical mapping: **`addr_id(address) = sha256(strkey_bytes)`**, where strkey is the
+account/contract strkey ("G..." / "C..."). 32-byte output, used identically everywhere:
+
+- On-chain (`contracts/vault/src/lib.rs`): `env.crypto().sha256(&recipient.to_string().to_bytes()).to_bytes()`.
+- Off-chain host (`host/src/main.rs`): `Sha256::digest(strkey.as_bytes())`.
+- Off-chain SDK (TS, pending): `sha256(Buffer.from(strkey, "ascii"))`.
+
+The guest takes `payment.recipient` and `mandate.allowlist` as these ids, asserts membership,
+and commits `recipient_hash = recipient` into the journal. `execute_payment` recomputes `addr_id`
+from the on-chain `Address` argument and returns `Error::BadRecipient` if it != journal
+`recipient_hash`. This closes the redirect-funds gap: a valid proof for an allowlisted vendor
+cannot settle to a different `Address`.
+
+Why strkey, not XDR: the strkey is the canonical string form, trivially reproduced off-chain
+in both Rust and TS (just sha256 the ASCII string), and includes the address type (G vs C) so
+account/contract ids never collide. soroban-sdk 25.3.1 confirmed: `Address::to_string()` +
+`String::to_bytes()` both exist.

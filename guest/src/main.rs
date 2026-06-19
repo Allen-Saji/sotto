@@ -19,7 +19,7 @@ use sha2::{Digest, Sha256};
 struct Mandate {
     per_tx_cap: u64,
     daily_cap: u64,
-    allowlist: Vec<[u8; 32]>, // allowed recipient ids (Stellar Address bytes), v1 plaintext-in-witness
+    allowlist: Vec<[u8; 32]>, // allowed recipient ids = sha256(strkey bytes); v1 plaintext-in-witness
     expiry_unix: u64,
     owner: [u8; 32],
     nonce: u64,
@@ -27,7 +27,8 @@ struct Mandate {
 
 #[derive(Serialize, Deserialize)]
 struct Payment {
-    recipient: [u8; 32],
+    recipient: [u8; 32], // recipient id = sha256(strkey bytes); see addr_id() in host + vault
+
     amount: u64,
     timestamp: u64,
     payment_nonce: u64,
@@ -79,7 +80,10 @@ fn main() {
         &allowlist_root(&m.allowlist),
     ]);
     let nullifier = sha(&[&mandate_commitment, &p.payment_nonce.to_le_bytes()]);
-    let recipient_hash = sha(&[&p.recipient]);
+    // recipient_hash IS the canonical recipient id (sha256 of the strkey), computed off-chain
+    // and asserted here to be allowlisted. The vault recomputes addr_id() from the on-chain
+    // `Address` argument and requires it equals this value, so funds cannot be redirected.
+    let recipient_hash = p.recipient;
 
     // Pack the fixed 112-byte journal and commit raw bytes (parseable on-chain).
     let mut j = [0u8; 112];

@@ -101,11 +101,12 @@ impl Vault {
         }
         s.set(&nk, &true);
 
-        // 6. Bind the actual recipient to the proof.
-        // TODO(day): define ONE canonical Address -> 32-byte id mapping shared by guest+contract
-        // (e.g. sha256 of the recipient's strkey/xdr) and check it equals recipient_hash.
-        // See docs/INTEGRATION.md. Until then this is a placeholder check.
-        let _ = recipient_hash;
+        // 6. Bind the actual recipient to the proof. Without this, a valid proof for an
+        // allowlisted vendor could settle to an attacker passed as `recipient`. The id is
+        // sha256(strkey), computed identically in guest + host + SDK (see docs/INTEGRATION.md).
+        if addr_id(&env, &recipient) != recipient_hash {
+            return Err(Error::BadRecipient);
+        }
 
         // 7. Daily window + cap (defense in depth; the guest already proved compliance).
         let day = env.ledger().timestamp() / 86_400;
@@ -132,6 +133,13 @@ impl Vault {
     pub fn daily_spent(env: Env) -> i128 {
         env.storage().instance().get(&DataKey::DailySpent).unwrap_or(0)
     }
+}
+
+/// Canonical Address -> 32-byte id: sha256 of the strkey (G.../C...) bytes.
+/// MUST match the host/guest/SDK off-chain mapping exactly so the proof's recipient_hash
+/// can be bound to the on-chain `Address` that actually receives the funds.
+fn addr_id(env: &Env, a: &Address) -> BytesN<32> {
+    env.crypto().sha256(&a.to_string().to_bytes()).to_bytes()
 }
 
 fn read32(env: &Env, b: &Bytes, off: u32) -> BytesN<32> {
