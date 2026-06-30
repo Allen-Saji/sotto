@@ -6,6 +6,13 @@ edition = "2021"
 # The prover harness: builds inputs, generates a Groth16 receipt, prints the
 # (seal, image_id, journal_digest) you feed to the vault's execute_payment.
 
+[features]
+# Opt-in GPU proving. Needs the CUDA toolkit (nvcc) at build time:
+#   sudo apt install nvidia-cuda-toolkit
+#   cargo build -p sotto-host --release --features cuda
+# Accelerates the STARK stage; the Groth16 wrap is VRAM-heavy (>=8GB recommended).
+cuda = ["risc0-zkvm/cuda"]
+
 [dependencies]
 sotto-methods = { path = "../methods" }
 # Pinned to risc0 3.0.x (circuit v3.0.0) to match the Nethermind verifier + installed toolchain.
