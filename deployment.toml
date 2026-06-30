@@ -11,11 +11,15 @@ timelock = "CAFEMFXEHGFOHNVWWDISK33HJB6B55T7C7ZIQP5R3RRWRAIS7X7BQVG3"
 selector = "73c457ba"     # 4-byte hex from `selector()` - our seal[..4] MUST match this
 
 [vault.testnet]
-vault = ""                # your Sotto vault contract id (fill after `stellar contract deploy`)
+vault = "CBHT2NF7KXYN2H4KE3Q5X3GGIRG7JNRANYNFMEOMAMSOD5AALUOPV5LW"   # Sotto vault, deployed 2026-07-01 (wasm hash d51a60ae..)
 image_id = "60cce52d9bb80aba4a3b20b5769a9d1497819dfcf3f7e01e78882a9bf4ba9593"  # methods::POLICY_GUEST_ID, recipient-binding guest (2026-06-19)
-token = ""                # native XLM SAC (Allen chose XLM 2026-06-19); fill via `stellar contract id asset --asset native --network testnet`
+token = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"  # native XLM SAC (testnet), Allen chose XLM 2026-06-19
 
 # Demo recipients (real testnet accounts). addr_id = sha256(strkey), bound on-chain by execute_payment.
 [demo.testnet]
 vendor   = "GB6H4GMA7P56VIGB72VOTDFB7LCMYFLBWOQZSVCDO3GVF5VOJENBKC2O"  # allowlisted, funded (alias sotto-vendor)
 attacker = "GB4I4K7KALL32PJSYYBIQNOAE2G42HMKJYWIBQILJ2GKJINY7NOYCRS7"  # not allowlisted (alias sotto-attacker)
+
+# First live settlement 2026-07-01: legit proof -> on-chain verify -> 1.2 XLM to vendor.
+# Full evidence (all four beats) in docs/TESTNET_EVIDENCE.md.
+settle_tx = "2112b0d44af48aec3f7452023b0b21c977d16c2dfde50dae851a48d2f75ee95a"
