@@ -9,3 +9,5 @@ methods/guest/target
 # Stellar keys / local state
 .stellar
 *.key
+# Generated, single-use demo proofs (regenerate with `make demo-proofs`)
+demo/proofs/*.json

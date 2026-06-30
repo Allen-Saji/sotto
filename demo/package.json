@@ -1,0 +1,10 @@
+{
+  "name": "@sotto/demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sotto demo: drives the SDK against the live testnet vault (legit settles, hijack is rejected).",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

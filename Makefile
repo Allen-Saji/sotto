@@ -41,6 +41,19 @@ test: ## Run guest logic + contract unit tests
 deploy-verifier: ## Reminder: deploy your own verifier stack
 	@echo "Self-deploy the Nethermind verifier stack. See docs/INTEGRATION.md section 2."
 
+# --- demo ---
+.PHONY: sdk
+sdk: ## Build the TypeScript SDK
+	cd sdk && pnpm install && pnpm build
+
+.PHONY: demo-proofs
+demo-proofs: ## Pre-generate single-use legit proofs for the demo (slow: Groth16)
+	chmod +x demo/gen-proofs.sh && ./demo/gen-proofs.sh
+
+.PHONY: demo
+demo: sdk ## Run the demo server (needs demo proofs + a funded owner key)
+	cd demo && OWNER_SECRET=$$(stellar keys show deployer) node server.mjs
+
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
 .DEFAULT_GOAL := help
