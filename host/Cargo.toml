@@ -12,5 +12,6 @@ sotto-methods = { path = "../methods" }
 risc0-zkvm = { version = "=3.0.5", features = ["prove"] }
 risc0-ethereum-contracts = "3.0" # provides encode_seal() -> 260-byte seal
 serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0"
 sha2 = "0.10.9"
 hex = "0.4.3"
