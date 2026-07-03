@@ -1,4 +1,4 @@
-# Sotto — testnet evidence (2026-07-01)
+# Sotto - testnet evidence (2026-07-01)
 
 Live, end-to-end on Stellar **testnet**. The ZK proof is load-bearing: remove it and the
 vault rejects every payment.

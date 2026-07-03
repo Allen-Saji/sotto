@@ -82,3 +82,19 @@ Why strkey, not XDR: the strkey is the canonical string form, trivially reproduc
 in both Rust and TS (just sha256 the ASCII string), and includes the address type (G vs C) so
 account/contract ids never collide. soroban-sdk 25.3.1 confirmed: `Address::to_string()` +
 `String::to_bytes()` both exist.
+
+## 8. Proving backend: local vs Bonsai (production latency)
+
+The host proves with risc0's `default_prover()` (host/src/main.rs), which selects its backend
+from the environment:
+
+- No Bonsai env -> local proving. Groth16 is ~minutes on CPU. This is the dev default and the
+  reason the web demo replays a pre-built proof on the accept path.
+- `BONSAI_API_KEY` (+ optional `BONSAI_API_URL`) set -> proving runs on Bonsai (RISC Zero's
+  hosted prover) in ~seconds.
+
+Key point: the guest is identical either way, so `image_id` is unchanged and the resulting
+Groth16 receipt verifies against the already-deployed verifier router. Switching from local to
+Bonsai needs NO contract change and NO redeploy. The SDK exposes this as two prover classes
+(`LocalProver`, `BonsaiProver` in sdk/src/prover.ts); `BonsaiProver` injects the env into the
+same `sotto-host prove` child process. Get a key at https://bonsai.xyz.
