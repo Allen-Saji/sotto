@@ -7,10 +7,12 @@ edition = "2021"
 # (seal, image_id, journal_digest) you feed to the vault's execute_payment.
 
 [features]
-# Opt-in GPU proving. Needs the CUDA toolkit (nvcc) at build time:
-#   sudo apt install nvidia-cuda-toolkit
+# Opt-in GPU proving. Needs the NVIDIA CUDA toolkit (nvcc >= 12.6) at build time.
+# Install from NVIDIA's repo (`cuda-toolkit`), not distro packages: risc0's kernels
+# do not compile against older nvcc such as Ubuntu's `nvidia-cuda-toolkit` (12.0).
 #   cargo build -p sotto-host --release --features cuda
 # Accelerates the STARK stage; the Groth16 wrap is VRAM-heavy (>=8GB recommended).
+# For hosted proving without a local GPU, use Bonsai instead (see README).
 cuda = ["risc0-zkvm/cuda"]
 
 [dependencies]

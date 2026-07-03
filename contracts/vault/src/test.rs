@@ -1,5 +1,5 @@
 #![cfg(test)]
-// Day 7 target: full unit coverage of execute_payment.
+// Planned: full unit coverage of execute_payment.
 //
 // Because real proofs need the verifier deployed, unit-test the contract logic with a
 // MOCK verifier contract that always returns Ok, plus crafted journals:
@@ -16,7 +16,7 @@ use soroban_sdk::{testutils::Address as _, Env};
 fn commit_mandate_sets_state() {
     let env = Env::default();
     let _ = &env;
-    // TODO(day7): register Vault, a mock verifier, and a test SAC token; assert state.
+    // TODO: register Vault, a mock verifier, and a test SAC token; assert state.
     // Placeholder so the module compiles.
     assert_eq!(JOURNAL_LEN, 112);
 }
