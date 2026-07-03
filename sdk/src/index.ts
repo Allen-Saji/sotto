@@ -204,6 +204,6 @@ function toFull(m: Mandate): FullMandate {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export { LocalProver, ReplayProver } from "./prover.js";
+export { LocalProver, BonsaiProver, ReplayProver } from "./prover.js";
 export type { Prover, ProveResult, ProveRequest } from "./prover.js";
 export { mandateCommitment, addrId } from "./crypto.js";
