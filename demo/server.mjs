@@ -67,8 +67,9 @@ async function nativeBalance(account) {
 }
 
 async function state() {
-  const [vendor, dailySpent] = await Promise.all([
+  const [vendor, vault, dailySpent] = await Promise.all([
     nativeBalance(ACCOUNTS.vendor),
+    nativeBalance(CONFIG.vault),
     sottoLegit.dailySpent().catch(() => null),
   ]);
   return {
@@ -85,13 +86,15 @@ async function state() {
       expiryUnix: DEMO_MANDATE.expiryUnix,
     },
     vendorBalance: vendor,
+    vaultBalance: vault,
     dailySpent: dailySpent === null ? null : dailySpent.toString(),
     proofsLeft: available.length,
   };
 }
 
 // --- static files ---
-const MIME = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
+const MIME = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
+  ".png": "image/png", ".ico": "image/x-icon" };
 function serveStatic(res, urlPath) {
   const file = urlPath === "/" ? "index.html" : urlPath.replace(/^\//, "");
   try {

@@ -10,4 +10,4 @@ methods/guest/target
 .stellar
 *.key
 # Generated, single-use demo proofs (regenerate with `make demo-proofs`)
-demo/proofs/*.json
+demo/proofs/**/*.json
