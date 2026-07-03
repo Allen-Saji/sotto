@@ -38,7 +38,7 @@ Concretely, the first users are teams already putting real money behind agents:
 Not a fit yet: a consumer with a single hobby agent - too early. Sotto is infrastructure for
 whoever is spending autonomously and can't afford a drain.
 
-## It works - live on testnet
+## Live on testnet
 
 All four beats verified on Stellar **testnet** (full log + tx links in
 [`docs/TESTNET_EVIDENCE.md`](docs/TESTNET_EVIDENCE.md)):
@@ -54,27 +54,11 @@ Vault: `CBHT2NF7KXYN2H4KE3Q5X3GGIRG7JNRANYNFMEOMAMSOD5AALUOPV5LW`
 
 ## How it works
 
-```
- owner sets mandate                        agent wants to pay
- (caps, allowlist, expiry)                        |
-        |  commit sha256(mandate)                 v
-        v                              RISC Zero guest = the policy (Rust)
-  Soroban vault  <--- only the hash      asserts amount<=cap, daily<=cap,
-        ^                                not expired, recipient allowlisted
-        |                                         |  Groth16 proof
-        |  execute_payment(seal, journal, to)     v
-        |  1. sha256(journal) digest        (a non-compliant payment makes the
-        |  2. verify proof on-chain  <----   asserts panic -> NO receipt -> the
-        |     (Nethermind RISC Zero verifier) hijack defense)
-        |  3. journal.mandate_hash == stored
-        |  4. nullifier anti-replay
-        |  5. recipient == sha256(strkey) bound
-        |  6. daily-cap accounting
-        v  7. token.transfer (native XLM SAC)
-   vendor receives XLM
-```
+![How Sotto works: the owner commits only the sha256 hash of a spending mandate to the Soroban vault. The agent can pay only by producing a Groth16 proof from a RISC Zero guest that the payment obeyed the private mandate; the vault verifies that proof on-chain, then runs its execute_payment checks and settles to the vendor. A hijacked agent trips an assert and no proof is produced.](docs/how-it-works.png)
 
-The proof is load-bearing: remove it and the vault rejects every payment.
+The proof is load-bearing: remove it and the vault rejects every payment. A hijacked
+agent cannot produce a proof for a non-compliant payment, and the mandate itself never
+appears on-chain.
 
 ## Stack
 
